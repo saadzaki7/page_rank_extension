@@ -29,13 +29,26 @@
 }
 
 - (void)messageReceivedWithName:(NSString *)messageName fromPage:(SFSafariPage *)page userInfo:(NSDictionary *)userInfo {
-    [page getPagePropertiesWithCompletionHandler:^(SFSafariPageProperties *properties) {
-        NSLog(@"The extension received a message (%@) from a script injected into (%@) with userInfo (%@)", messageName, properties.url, userInfo);
-    }];
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        SafariExtensionViewController *controller = [SafariExtensionViewController sharedController];
+        [controller updateWithTitle:userInfo[@"title"]
+                           URLString:userInfo[@"url"]
+                         topOutlinks:userInfo[@"topOutlinks"]
+                       totalOutlinks:userInfo[@"totalOutlinks"]];
+    });
 }
 
 - (void)toolbarItemClickedInWindow:(SFSafariWindow *)window {
     NSLog(@"The extension's toolbar item was clicked");
+}
+
+- (void)popoverWillShowInWindow:(SFSafariWindow *)window {
+    [window getActiveTabWithCompletionHandler:^(SFSafariTab *activeTab) {
+        [activeTab getActivePageWithCompletionHandler:^(SFSafariPage *activePage) {
+            [activePage dispatchMessageToScriptWithName:@"GetPageText" userInfo:@{ @"maxLinks": @8 }];
+        }];
+    }];
 }
 
 - (void)validateToolbarItemInWindow:(SFSafariWindow *)window validationHandler:(void (^)(BOOL enabled, NSString *badgeText))validationHandler {

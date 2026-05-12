@@ -10,5 +10,6 @@
 @interface SafariExtensionViewController : SFSafariExtensionViewController
 
 + (SafariExtensionViewController *)sharedController;
+- (void)updateWithTitle:(NSString *)title URLString:(NSString *)URLString topOutlinks:(NSArray *)topOutlinks totalOutlinks:(NSNumber *)totalOutlinks;
 
 @end
